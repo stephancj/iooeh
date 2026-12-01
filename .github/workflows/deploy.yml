@@ -50,6 +50,7 @@ jobs:
           filters: |
             api:
               - 'apps/api/**'
+              - '.github/workflows/deploy.yml'
             mobile:
               - 'apps/mobile/**'
             admin:
@@ -131,7 +132,7 @@ jobs:
             sed -i '/^PAPI_API_KEY=/d; /^PAPI_TEST_MODE=/d' apps/api/.env &&
             printf 'PAPI_API_KEY=' >> apps/api/.env &&
             printf '%s' '$trackeo_papi_key_b64' | base64 -d | perl -pe 's/\\044/\\044\\044/g' >> apps/api/.env &&
-            printf '\\nPAPI_TEST_MODE=true\\n' >> apps/api/.env &&
+            printf '\\nPAPI_TEST_MODE=false\\n' >> apps/api/.env &&
             sed -i '/^TURNSTILE_SECRET_KEY=/d; /^TURNSTILE_ALLOWED_HOSTNAMES=/d' apps/api/.env &&
             printf 'TURNSTILE_SECRET_KEY=' >> apps/api/.env &&
             printf '%s' '$trackeo_turnstile_secret_b64' | base64 -d | perl -pe 's/\\044/\\044\\044/g' >> apps/api/.env &&
@@ -151,7 +152,7 @@ jobs:
             docker ps -a --filter 'name=trackeo-api' -q | xargs -r docker rm -f &&
             docker compose up -d --build --no-deps api &&
             docker inspect trackeo-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -q '^PAPI_API_KEY=' &&
-            docker inspect trackeo-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -q '^PAPI_TEST_MODE=true$' &&
+            docker inspect trackeo-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -q '^PAPI_TEST_MODE=false$' &&
             docker inspect trackeo-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -q '^TURNSTILE_SECRET_KEY=' &&
             docker inspect trackeo-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -q '^TURNSTILE_ALLOWED_HOSTNAMES=iooeh.com,www.iooeh.com$' &&
             docker inspect trackeo-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -q '^BREVO_API_KEY=' &&
